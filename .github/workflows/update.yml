@@ -1,0 +1,30 @@
+name: Update prices
+
+on:
+  schedule:
+    # GGG releases an hour a few minutes after it ends. Three tries, away from the busy start of the hour.
+    - cron: '7,22,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: node test.mjs
+      - run: node feed.mjs
+      - name: Save new prices
+        run: |
+          git add prices.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update prices'
+          git push
