@@ -2,8 +2,9 @@ name: Update prices
 
 on:
   schedule:
-    # GGG releases an hour a few minutes after it ends. Three tries, away from the busy start of the hour.
-    - cron: '7,22,37 * * * *'
+    # GGG releases an hour a few minutes after it ends. GitHub can delay or drop scheduled runs, so try often;
+    # a run with nothing new makes one small request and commits nothing.
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
 
 permissions:
