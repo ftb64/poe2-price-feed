@@ -5,7 +5,7 @@ import { refresh, toRow, PAIRS, ITEMS, LEAGUE } from './feed.mjs';
 const H = 1797631200, now = (H + 3600 + 400) * 1000, width = 1 + 2 * PAIRS.length;
 const id = (k) => 'Metadata/Items/Currency/' + ITEMS[k];
 const market = (league, a, b, va, vb) => ({ league, market_pair: [id(b), id(a)], volume_traded: { [id(a)]: va, [id(b)]: vb } });
-const row = toRow(H, { markets: [market('Standard', 'chaos', 'divine', 1, 1), market(LEAGUE, 'chaos', 'divine', 3277138, 167515), market(LEAGUE, 'whet', 'exalted', 7, 9)] });
+const row = toRow(H, { markets: [market('Standard', 'chaos', 'divine', 1, 1), market(LEAGUE, 'chaos', 'divine', 3277138, 167515), market(LEAGUE, ...PAIRS.at(-1), 7, 9)] });
 assert.equal(row.length, width);
 assert.deepEqual(row.slice(0, 5), [H, 3277138, 167515, 0, 0]);
 assert.deepEqual(row.slice(-2), [7, 9]);

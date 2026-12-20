@@ -13,10 +13,18 @@ export const ITEMS = {
   pjo: 'CurrencyAddSkillGemSocket5', annul: 'CurrencyRemoveMod', vaal: 'CurrencyCorrupt',
   chance: 'CurrencyUpgradeRandomly', alch: 'CurrencyUpgradeToRare', gcp: 'CurrencyGemQuality',
   regal: 'CurrencyUpgradeMagicToRare', scrap: 'CurrencyArmourQuality', whet: 'CurrencyWeaponQuality',
+  // the rest of the Currency stash tab that trades against Exalted, Chaos or Divine (2 = Greater, 3 = Perfect)
+  tra: 'CurrencyUpgradeToMagic', tra2: 'CurrencyUpgradeToMagic2', tra3: 'CurrencyUpgradeToMagic3',
+  aug: 'CurrencyAddModToMagic', aug2: 'CurrencyAddModToMagic2', aug3: 'CurrencyAddModToMagic3',
+  regal2: 'CurrencyUpgradeMagicToRare2', regal3: 'CurrencyUpgradeMagicToRare3',
+  exalted2: 'CurrencyAddModToRare2', exalted3: 'CurrencyAddModToRare3', chaos2: 'CurrencyRerollRare2', chaos3: 'CurrencyRerollRare3',
+  artif: 'CurrencyAddEquipmentSocket', fract: 'CurrencyFractureRare', ljo: 'CurrencyAddSkillGemSocket3', gjo: 'CurrencyAddSkillGemSocket4',
+  etcher: 'CurrencyMagicQuality', bauble: 'CurrencyFlaskQuality', wisdom: 'CurrencyIdentification',
+  trsh: 'CurrencyUpgradeToMagicShard', resh: 'CurrencyUpgradeMagicToRareShard', chsh: 'CurrencyUpgradeRandomlyShard', arsh: 'CurrencyAddEquipmentSocketShard',
 };
-// The page reads the numbers by position, so this order must not change.
+// The page reads the numbers by position: add new currencies at the end, never reorder.
 export const PAIRS = [['chaos', 'divine'], ['chaos', 'exalted'], ['divine', 'exalted'],
-  ...['pjo', 'annul', 'vaal', 'chance', 'alch', 'gcp', 'regal', 'scrap', 'whet']
+  ...Object.keys(ITEMS).filter((k) => !['exalted', 'chaos', 'divine'].includes(k))
     .flatMap((k) => [[k, 'chaos'], [k, 'divine'], [k, 'exalted']])];
 const id = (k) => 'Metadata/Items/Currency/' + ITEMS[k];
 
@@ -58,10 +66,11 @@ export async function refresh(rows, now, get = fetchHour) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const old = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')).rows : [];
+  const pairs = PAIRS.map((p) => p.join('|'));
+  const file = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : null;
+  const old = file?.pairs?.join() === pairs.join() ? file.rows : []; // new pairs: fetch every hour again
   const rows = await refresh(old, Date.now());
   if (rows) {
-    const pairs = PAIRS.map((p) => p.join('|'));
     fs.writeFileSync(FILE, `{"league":${JSON.stringify(LEAGUE)},"pairs":${JSON.stringify(pairs)},"rows":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`);
   }
   console.log(rows ? `newest hour ${new Date(rows[0][0] * 1000).toISOString()}, ${rows.length} hours` : 'nothing new');
